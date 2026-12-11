@@ -1,3 +1,4 @@
+import { addDays, todayBusinessDate } from "../../../shared/dates";
 import mongoose from "mongoose";
 import { randomUUID } from "crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -90,6 +91,10 @@ function bookingReq(overrides: Record<string, any> = {}) {
 }
 
 const customerId = new mongoose.Types.ObjectId().toString();
+// The stays are written as fixed dates for readability but moved into the future, keeping their spacing, so the
+// tests do not start failing once the calendar passes them.
+const future = (iso: string) => addDays(todayBusinessDate(), 30 + Math.round((Date.parse(iso) - Date.parse("2026-11-01")) / 86_400_000));
+
 describe("booking concurrency and idempotency", () => {
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
@@ -106,8 +111,8 @@ describe("booking concurrency and idempotency", () => {
     const key = `normal-${randomUUID()}`;
     const req = bookingReq({
       roomCategoryId: category._id.toString(),
-      checkInDate: "2026-11-10",
-      checkOutDate: "2026-11-12",
+      checkInDate: future("2026-11-10"),
+      checkOutDate: future("2026-11-12"),
       idempotencyKey: key,
       user: { id: customerId, role: "CUSTOMER" },
     });
@@ -139,8 +144,8 @@ describe("booking concurrency and idempotency", () => {
     const key = `idem-${randomUUID()}`;
     const baseReq = {
       roomCategoryId: category._id.toString(),
-      checkInDate: "2026-11-15",
-      checkOutDate: "2026-11-17",
+      checkInDate: future("2026-11-15"),
+      checkOutDate: future("2026-11-17"),
       idempotencyKey: key,
       user: { id: customerId, role: "CUSTOMER" },
     };
@@ -171,8 +176,8 @@ describe("booking concurrency and idempotency", () => {
 
   it("conflicts when two genuine booking attempts target the same exhausted inventory", async () => {
     const category = await createTempInventory();
-    const checkInDate = "2026-11-20";
-    const checkOutDate = "2026-11-22";
+    const checkInDate = future("2026-11-20");
+    const checkOutDate = future("2026-11-22");
     const firstKey = `conflict-a-${randomUUID()}`;
     const secondKey = `conflict-b-${randomUUID()}`;
 
@@ -213,8 +218,8 @@ describe("booking concurrency and idempotency", () => {
 
   it("rejects stale availability at final booking creation time", async () => {
     const category = await createTempInventory();
-    const checkInDate = "2026-11-25";
-    const checkOutDate = "2026-11-27";
+    const checkInDate = future("2026-11-25");
+    const checkOutDate = future("2026-11-27");
 
     const availabilityReq = {
       query: { checkIn: checkInDate, checkOut: checkOutDate, adults: 1, children: 0 },
@@ -261,8 +266,8 @@ describe("booking concurrency and idempotency", () => {
     const key = `cancel-${randomUUID()}`;
     const req = bookingReq({
       roomCategoryId: category._id.toString(),
-      checkInDate: "2026-11-30",
-      checkOutDate: "2026-12-02",
+      checkInDate: future("2026-11-30"),
+      checkOutDate: future("2026-12-02"),
       idempotencyKey: key,
       user: { id: customerId, role: "CUSTOMER" },
     });
@@ -296,8 +301,8 @@ describe("booking concurrency and idempotency", () => {
       createBooking,
       bookingReq({
         roomCategoryId: category._id.toString(),
-        checkInDate: "2026-12-05",
-        checkOutDate: "2026-12-04",
+        checkInDate: future("2026-12-05"),
+        checkOutDate: future("2026-12-04"),
         idempotencyKey: key,
         user: { id: customerId, role: "CUSTOMER" },
       })
@@ -314,8 +319,8 @@ describe("booking concurrency and idempotency", () => {
 
   it("handles concurrent booking attempts safely", async () => {
     const category = await createTempInventory();
-    const checkInDate = "2026-12-10";
-    const checkOutDate = "2026-12-12";
+    const checkInDate = future("2026-12-10");
+    const checkOutDate = future("2026-12-12");
     const requests = Array.from({ length: 10 }, () => {
       const key = `concurrent-${randomUUID()}`;
       return {
@@ -351,8 +356,8 @@ describe("booking concurrency and idempotency", () => {
     const key = `forced-failure-${randomUUID()}`;
     const req = bookingReq({
       roomCategoryId: category._id.toString(),
-      checkInDate: "2027-01-10",
-      checkOutDate: "2027-01-12",
+      checkInDate: future("2027-01-10"),
+      checkOutDate: future("2027-01-12"),
       idempotencyKey: key,
       user: { id: customerId, role: "CUSTOMER" },
     });
@@ -396,8 +401,8 @@ describe("booking concurrency and idempotency", () => {
     // the whole multi-night claim is atomic, not a sequence of independent
     // commits a crash could interrupt partway through.
     const category = await createTempInventory();
-    const night1 = new Date(Date.UTC(2027, 1, 20)); // Feb 20, 2027
-    const night2 = new Date(Date.UTC(2027, 1, 21)); // Feb 21, 2027
+    const night1 = new Date(future("2027-02-20")); // Feb 20, 2027
+    const night2 = new Date(future("2027-02-21")); // Feb 21, 2027
 
     // Pre-exhaust capacity for night 2 only, leaving night 1 free.
     await BookingInventoryDay.create({
@@ -410,8 +415,8 @@ describe("booking concurrency and idempotency", () => {
     const key = `multinight-atomic-${randomUUID()}`;
     const req = bookingReq({
       roomCategoryId: category._id.toString(),
-      checkInDate: "2027-02-20",
-      checkOutDate: "2027-02-22", // spans night1 (free) and night2 (full)
+      checkInDate: future("2027-02-20"),
+      checkOutDate: future("2027-02-22"), // spans night1 (free) and night2 (full)
       idempotencyKey: key,
       user: { id: customerId, role: "CUSTOMER" },
     });
@@ -440,8 +445,8 @@ describe("booking concurrency and idempotency", () => {
     const key = `guest-${randomUUID()}`;
     const req = bookingReq({
       roomCategoryId: category._id.toString(),
-      checkInDate: "2027-01-15",
-      checkOutDate: "2027-01-16",
+      checkInDate: future("2027-01-15"),
+      checkOutDate: future("2027-01-16"),
       idempotencyKey: key,
       // No `user` — this is an anonymous guest checkout, the realistic
       // majority real-world booking path.
@@ -482,8 +487,8 @@ describe("booking concurrency and idempotency", () => {
       createBooking,
       bookingReq({
         roomCategoryId: category._id.toString(),
-        checkInDate: "2027-03-01",
-        checkOutDate: "2027-03-02",
+        checkInDate: future("2027-03-01"),
+        checkOutDate: future("2027-03-02"),
         idempotencyKey: blockedKey,
         guestDetails: { firstName: "Blocked", lastName: "Guest", email: blockedEmail, phone: "0000000000" },
       })
@@ -498,8 +503,8 @@ describe("booking concurrency and idempotency", () => {
       createBooking,
       bookingReq({
         roomCategoryId: category._id.toString(),
-        checkInDate: "2027-03-05",
-        checkOutDate: "2027-03-06",
+        checkInDate: future("2027-03-05"),
+        checkOutDate: future("2027-03-06"),
         idempotencyKey: okKey,
         guestDetails: { firstName: "Synced", lastName: "Guest", email: okEmail, phone: "1111111111" },
       })
@@ -543,8 +548,8 @@ describe("booking concurrency and idempotency", () => {
       createBooking,
       bookingReq({
         roomCategoryId: category._id.toString(),
-        checkInDate: "2027-04-01",
-        checkOutDate: "2027-04-02",
+        checkInDate: future("2027-04-01"),
+        checkOutDate: future("2027-04-02"),
         idempotencyKey: key,
         couponCode,
         user: { id: customerId, role: "CUSTOMER" },
