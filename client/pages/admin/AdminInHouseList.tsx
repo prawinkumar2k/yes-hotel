@@ -24,7 +24,7 @@ export default function AdminInHouseList() {
       const res = await api.get(`/reports/in-house-list?date=${selectedDate}`);
       return res.data.data;
     },
-    refetchInterval: 5000, // Live auto-sync
+    refetchInterval: 30000, // live auto-sync
   });
 
   const handlePrint = () => {

@@ -802,7 +802,7 @@ export default function AdminBulkDocViewer() {
       const res = await api.get(`/admin/bookings?${params.toString()}`);
       return res.data?.data?.bookings || [];
     },
-    refetchInterval: 10000,
+    refetchInterval: 60000,
   });
 
   const rawBookings = bookingsData || [];

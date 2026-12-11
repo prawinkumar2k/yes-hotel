@@ -54,3 +54,16 @@ export const removeIdDocument = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
+
+/** GET /api/bookings/:id/id-documents — the photos of one booking (lists carry only their count). */
+export const listIdDocuments = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ success: false, message: "Invalid booking ID" });
+    const booking: any = await Booking.findById(id).select("guestDetails.idProofImages").lean();
+    if (!booking) return res.status(404).json({ success: false, message: "Booking not found" });
+    return res.json({ success: true, data: { images: booking.guestDetails?.idProofImages ?? [] } });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};

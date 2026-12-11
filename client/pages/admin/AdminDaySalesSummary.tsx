@@ -11,7 +11,7 @@ export default function AdminDaySalesSummary() {
       const res = await api.get("/reports/day-summary");
       return res.data.data;
     },
-    refetchInterval: 5000, // Live auto-sync
+    refetchInterval: 30000, // live auto-sync
   });
 
   const handlePrint = () => {

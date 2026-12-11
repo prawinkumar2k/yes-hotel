@@ -1696,7 +1696,7 @@ export default function AdminFrontDesk() {
                 </select>
               </div>
 
-              {kyc && <CheckInKycForm value={kyc} onChange={setKyc} existingDocuments={checkInModal.booking?.guestDetails?.idProofImages?.length || 0} />}
+              {kyc && <CheckInKycForm value={kyc} onChange={setKyc} existingDocuments={checkInModal.booking?.guestDetails?.idProofCount ?? checkInModal.booking?.guestDetails?.idProofImages?.length ?? 0} />}
             </div>
 
             <div className="flex justify-end gap-3 border-t border-gray-200 pt-4">

@@ -1,3 +1,4 @@
+import { slimIdImages } from "./src/middleware/slim-id-images";
 import "dotenv/config";
 import express from "express"; // Force reload
 import cors from "cors";
@@ -294,6 +295,8 @@ export function createServer() {
   app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
   app.use(cookieParser());
+  // Lists never carry ID photos (only their count); see the middleware.
+  app.use("/api", slimIdImages);
 
   // Dynamic sitemap — registered before the SPA static-file middleware
   // (added later, in node-build.ts, for the production entrypoint), so it

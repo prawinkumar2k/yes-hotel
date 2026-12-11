@@ -8,7 +8,7 @@ import {
   getCheckoutPreview, checkExtensionConflict, extendStay, updateBookingSource
 } from "../controllers/booking.controller";
 import { cancelBooking } from "../controllers/cancellation.controller";
-import { addIdDocuments, removeIdDocument } from "../controllers/id-documents.controller";
+import { addIdDocuments, listIdDocuments, removeIdDocument } from "../controllers/id-documents.controller";
 import { confirmDemoBooking } from "../controllers/payment.controller";
 
 const router = Router();
@@ -47,6 +47,7 @@ router.post("/:id/check-out", protect, requirePropertyAccess, requirePermission(
 router.put("/:id/source", protect, requirePropertyAccess, requirePermission("BOOKINGS", "EDIT"), updateBookingSource);
 
 // ID documents: add (any number) or remove, at any time
+router.get("/:id/id-documents", protect, requirePropertyAccess, requirePermission("BOOKINGS", "VIEW"), listIdDocuments);
 router.post("/:id/id-documents", protect, requirePropertyAccess, requirePermission("BOOKINGS", "EDIT"), addIdDocuments);
 router.delete("/:id/id-documents/:index", protect, requirePropertyAccess, requirePermission("BOOKINGS", "EDIT"), removeIdDocument);
 

@@ -204,7 +204,7 @@ export default function AdminCheckIn() {
                   {/* Guest identity and registration details: the same as a walk-in registration */}
                   <div className="border border-gray-200 rounded-lg p-4 bg-white">
                     <p className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-3">Guest details &amp; ID documents</p>
-                    {kyc && <CheckInKycForm value={kyc} onChange={setKyc} existingDocuments={selectedBooking?.guestDetails?.idProofImages?.length || 0} />}
+                    {kyc && <CheckInKycForm value={kyc} onChange={setKyc} existingDocuments={(selectedBooking?.guestDetails as any)?.idProofCount ?? selectedBooking?.guestDetails?.idProofImages?.length ?? 0} />}
                   </div>
 
                   {/* Special Requests */}

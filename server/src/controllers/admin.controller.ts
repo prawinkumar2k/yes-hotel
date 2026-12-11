@@ -75,6 +75,7 @@ export const getAdminBookings = async (req: Request, res: Response) => {
 
     const [bookings, total] = await Promise.all([
       Booking.find(query)
+        .select("-guestDetails.idProofImages")
         .populate("roomCategory", "name slug")
         .populate("assignedRoom", "roomNumber floor")
         .sort(RESERVATION_SORT as any)
