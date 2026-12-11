@@ -1,6 +1,7 @@
 import IdDocumentsPanel from "@/components/admin/IdDocumentsPanel";
 import { docImageSrc } from "@/lib/docImage";
 import { usePrintLayout } from "@/lib/usePrintLayout";
+import { useFitToA4 } from "@/lib/useFitToA4";
 import { advanceInfo, settlementKind } from "@/lib/advanceInfo";
 import { useEffect, useState } from "react";
 import { hotelContactFrom, useHotelSettings } from "@/hooks/usePublicData";
@@ -15,6 +16,7 @@ import { Loader2, Printer, ArrowLeft, ShieldCheck, FileCheck2, Eye, X } from "lu
 
 export default function AdminGRCPrint() {
   usePrintLayout("portrait", 5);
+  useFitToA4();
   const { data: hotelSettings } = useHotelSettings();
   const hotelContact = hotelContactFrom(hotelSettings);
   // Shown inside the registration pop-up: hide this page's own toolbar.
@@ -116,7 +118,7 @@ export default function AdminGRCPrint() {
   const planLabel: Record<string, string> = { EP: "Room only", CP: "Breakfast", MAP: "Breakfast + one meal", AP: "All meals" };
 
   return (
-    <div data-doc-root className="min-h-screen bg-white text-black p-4 font-sans print:p-0 print:m-0 print:min-h-0 print:max-w-none print:[zoom:0.84] mx-auto max-w-[850px]">
+    <div data-doc-root data-fit-a4="0.84" className="min-h-screen bg-white text-black p-4 font-sans print:p-0 print:m-0 print:min-h-0 print:max-w-none print:[zoom:0.84] mx-auto max-w-[850px]">
       {/* Top Toolbar (Hidden on Print) */}
       <div className={`print:hidden flex justify-between items-center mb-4 bg-gray-100 p-3 rounded-lg border border-gray-300${embedded ? " hidden" : ""}`}>
         <Link

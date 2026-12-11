@@ -1,6 +1,7 @@
 import { docImageSrc } from "@/lib/docImage";
 import { advanceInfo, settlementKind } from "@/lib/advanceInfo";
 import { usePrintLayout } from "@/lib/usePrintLayout";
+import { useFitToA4 } from "@/lib/useFitToA4";
 import { useState, useMemo, useEffect } from "react";
 import { buildInvoiceRows } from "@/lib/invoiceRows";
 import { computeSettlement, compactInvoiceNumbers, isStayChargeLine } from "@/lib/invoiceSettlement";
@@ -232,7 +233,7 @@ function BookingDocCard({
 
       {/* DOCUMENT 1: GUEST REGISTRATION CARD (GRC) — IDENTICAL TO ADMIN GRC PRINT */}
       {(docType === "BOTH" || docType === "GRC") && (
-        <div className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:max-w-none print:[zoom:0.84] print:m-0 print:break-after-page">
+        <div data-fit-a4="0.84" className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:max-w-none print:[zoom:0.84] print:m-0 print:break-after-page print:break-inside-avoid">
           <div className="print:hidden flex justify-between items-center mb-2 pb-1 border-b border-gray-300 text-xs">
             <span className="font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
               <FileCheck2 size={15} className="text-[#c9a227]" />
@@ -550,14 +551,14 @@ function BookingDocCard({
                   <FileCheck2 size={13} className="text-black" />
                   Verified Customer KYC Documents &amp; Identity Records:
                 </div>
-                <div className="flex gap-4 overflow-x-auto py-1">
+                <div className="flex flex-wrap gap-4 py-1 print:gap-2">
                   {guest.idProofImages.map((img: string, idx: number) => (
                     <div key={idx} className="border border-black bg-white p-1 rounded shadow-sm text-center">
                       {docImageSrc(img).kind === "image" ? (
                         <img
                           src={docImageSrc(img).src}
                           alt={`Customer Document ${idx + 1}`}
-                          className="h-28 w-44 object-contain rounded border border-gray-200"
+                          className="h-28 w-44 print:h-20 print:w-32 object-contain rounded border border-gray-200"
                         />
                       ) : (
                         <div className="h-24 w-36 bg-gray-100 flex items-center justify-center text-[9px] text-gray-500">
@@ -612,7 +613,7 @@ function BookingDocCard({
 
       {/* DOCUMENT 2: GST TAX INVOICE — IDENTICAL TO ADMIN FOLIO PRINT */}
       {(docType === "BOTH" || docType === "GST") && (
-        <div className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:m-0 print:break-after-page">
+        <div data-fit-a4="1" className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:m-0 print:break-after-page print:break-inside-avoid">
           <div className="print:hidden flex justify-between items-center mb-2 pb-1 border-b border-gray-300 text-xs">
             <span className="font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
               <Receipt size={15} className="text-[#c9a227]" />
@@ -782,6 +783,7 @@ function BookingDocCard({
 
 export default function AdminBulkDocViewer() {
   usePrintLayout("portrait", 8);
+  useFitToA4();
   const [docType, setDocType] = useState<"BOTH" | "GRC" | "GST">("BOTH");
   const [viewMode, setViewMode] = useState<"PAGED" | "ALL">("PAGED");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");

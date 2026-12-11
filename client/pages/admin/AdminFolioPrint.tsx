@@ -1,4 +1,5 @@
 import { usePrintLayout } from "@/lib/usePrintLayout";
+import { useFitToA4 } from "@/lib/useFitToA4";
 import { useEffect, useMemo, useState } from "react";
 import { buildInvoiceRows } from "@/lib/invoiceRows";
 import { computeSettlement, compactInvoiceNumbers, isStayChargeLine } from "@/lib/invoiceSettlement";
@@ -35,6 +36,7 @@ function numberToWords(num: number): string {
 export default function AdminFolioPrint() {
   const [payOpen, setPayOpen] = useState(false);
   usePrintLayout("portrait", 8);
+  useFitToA4();
   // Shown inside the registration pop-up: hide this page's own toolbar.
   const embedded = typeof window !== "undefined" && window.self !== window.top;
   const { id } = useParams();
@@ -185,7 +187,7 @@ export default function AdminFolioPrint() {
 
   return (
     <>
-      <div data-doc-root className="min-h-screen bg-white text-black p-4 font-sans print:p-0 print:m-0 mx-auto max-w-[850px]">
+      <div data-doc-root data-fit-a4="1" className="min-h-screen bg-white text-black p-4 font-sans print:p-0 print:m-0 mx-auto max-w-[850px]">
         <AddPaymentDialog
           open={payOpen}
           onClose={() => setPayOpen(false)}
