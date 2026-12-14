@@ -15,7 +15,7 @@ const VERIFIED_LANDING_PAGES = [
     travelTimeMinutes: { car: 1, metro: 1, walking: 2 },
     coordinates: { latitude: 12.8715, longitude: 77.6534 },
     metaTitle: "Hotels at Hosa Road Junction Bengaluru | YES HOTELS",
-    metaDescription: "Stay at YES HOTELS right at Hosa Road Junction, Hosur Road. Spotless AC rooms, 2-min walk to Hosa Road Metro, 24-hr front desk, free Wi-Fi & parking. Call +91 87698 28787.",
+    metaDescription: "Stay at YES HOTELS right at Hosa Road Junction, Hosur Road. Spotless AC rooms, 2-min walk to Hosa Road Metro, 24-hr front desk, free Wi-Fi & parking. Call +91 91876 98287.",
     h1: "Boutique Hotel at Hosa Road Junction, Hosur Road Bengaluru",
     h2Subheading: "Modern, Comfortable AC Accommodation Right Beside Hosa Road Metro",
     targetKeywords: [
@@ -375,7 +375,7 @@ Our contemporary boutique rooms provide an ideal work-and-rest environment with 
       },
       {
         question: "Can I get a corporate discount for multiple room bookings?",
-        answer: "Yes, for corporate and group bookings near Kudlu Gate, please contact our team directly at +91 87698 28787 for tailored packages.",
+        answer: "Yes, for corporate and group bookings near Kudlu Gate, please contact our team directly at +91 91876 98287 for tailored packages.",
       },
     ],
     verificationStatus: SeoVerificationStatus.VERIFIED,
@@ -474,7 +474,7 @@ Take advantage of our spacious air-conditioned rooms, elevator access, 24-hour h
       },
       {
         question: "Can we book multiple rooms for wedding guests attending events in Begur?",
-        answer: "Yes, we regularly host wedding and event groups. Contact us at +91 87698 28787 for group block reservations.",
+        answer: "Yes, we regularly host wedding and event groups. Contact us at +91 91876 98287 for group block reservations.",
       },
     ],
     verificationStatus: SeoVerificationStatus.VERIFIED,

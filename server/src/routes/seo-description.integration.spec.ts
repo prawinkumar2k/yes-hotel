@@ -83,13 +83,13 @@ describe("one meta description per page (real index.html)", () => {
   it("the home page receives its own intended description (the injector's home text, with the hotel phone), not index.html's generic one", async () => {
     const html = await injectSeoTagsIntoHtml(indexHtml, "/");
     const d = unescape(descriptions(html)[0]);
-    expect(d).toMatch(/^Book direct at YES HOTELS, Hosa Road Junction, Bengaluru: .*Call \+91 87698 28787\.$/);
+    expect(d).toMatch(/^Book direct at YES HOTELS, Hosa Road Junction, Bengaluru: .*Call \+91 91876 98287\.$/);
     expect(d).not.toMatch(/^YES HOTELS — a contemporary boutique hotel/);
   });
 
   it("pages without their own text (about, faq, contact...) keep index.html's generic description, exactly once", async () => {
     const html = await injectSeoTagsIntoHtml(indexHtml, "/about");
-    expect(unescape(descriptions(html)[0])).toMatch(/^YES HOTELS — a contemporary boutique hotel at Hosa Road Junction.*Call \+91 87698 28787\.$/);
+    expect(unescape(descriptions(html)[0])).toMatch(/^YES HOTELS — a contemporary boutique hotel at Hosa Road Junction.*Call \+91 91876 98287\.$/);
   });
 
   it("an area page gets its own description, not the home one", async () => {

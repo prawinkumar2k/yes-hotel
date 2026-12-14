@@ -330,7 +330,7 @@ export const requestOtp = async (req: Request, res: Response) => {
     const outcome = await requestLoginOtp(parsed.data.email, req.ip);
     await createAuditLog({ req, action: "auth.otp_requested", resourceType: "User", actorType: AuditActorType.GUEST, actorRole: "ANONYMOUS", metadata: { email: parsed.data.email.toLowerCase(), outcome } });
     if (outcome === "UNAVAILABLE") {
-      return res.status(503).json({ success: false, message: "Email sign-in isn't available right now. Please use your booking number and mobile, or call +91 87698 28787." });
+      return res.status(503).json({ success: false, message: "Email sign-in isn't available right now. Please use your booking number and mobile, or call +91 91876 98287." });
     }
     if (outcome === "TOO_SOON") return res.status(429).json({ success: false, message: "A code was just sent. Please wait a minute before asking again." });
     return res.json({ success: true, message: OTP_GENERIC });

@@ -14,7 +14,7 @@ export async function requireOnlineBookingOpen(req: Request, res: Response, next
     return res.status(503).json({
       success: false,
       code: "ONLINE_BOOKING_ON_HOLD",
-      message: `Online booking is temporarily on hold. Please call us on ${s?.phone || "+91 87698 28787"} to book your stay.`,
+      message: `Online booking is temporarily on hold. Please call us on ${s?.phone || "+91 91876 98287"} to book your stay.`,
     });
   } catch (error) {
     return next(error);

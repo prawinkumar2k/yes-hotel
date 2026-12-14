@@ -122,7 +122,7 @@ export async function requestLoginOtp(rawEmail: string, ip?: string): Promise<"S
   await LoginOtp.create({ email, codeHash: otpHash(email, code), expiresAt: new Date(Date.now() + OTP_TTL_MS), ip });
 
   const subject = `${code} is your YES HOTELS sign-in code`;
-  const text = `Your YES HOTELS sign-in code is ${code}.\n\nIt expires in 10 minutes. If you didn't ask for it, you can ignore this email.\n\nYES HOTELS, Hosa Road Junction, Bengaluru · +91 87698 28787`;
+  const text = `Your YES HOTELS sign-in code is ${code}.\n\nIt expires in 10 minutes. If you didn't ask for it, you can ignore this email.\n\nYES HOTELS, Hosa Road Junction, Bengaluru · +91 91876 98287`;
   if (!transporter) {
     console.log(`\n🔐 [DEV ONLY — no mail server] sign-in code for ${email}: ${code}\n`);
     return "DEV_LOGGED";
@@ -132,7 +132,7 @@ export async function requestLoginOtp(rawEmail: string, ip?: string): Promise<"S
     to: email,
     subject,
     text,
-    html: `<div style="font-family:Arial,sans-serif;max-width:420px"><img src="${(process.env.CLIENT_URL || "").replace(/\/$/, "")}/brand/yes-hotels-logo-sm.png" alt="YES HOTELS" style="height:72px"><p>Your sign-in code is</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:8px 0">${code}</p><p style="color:#555">It expires in 10 minutes. If you didn't ask for it, ignore this email.</p><p style="color:#888;font-size:12px">YES HOTELS · Hosa Road Junction, Bengaluru · +91 87698 28787</p></div>`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:420px"><img src="${(process.env.CLIENT_URL || "").replace(/\/$/, "")}/brand/yes-hotels-logo-sm.png" alt="YES HOTELS" style="height:72px"><p>Your sign-in code is</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:8px 0">${code}</p><p style="color:#555">It expires in 10 minutes. If you didn't ask for it, ignore this email.</p><p style="color:#888;font-size:12px">YES HOTELS · Hosa Road Junction, Bengaluru · +91 91876 98287</p></div>`,
   });
   return "SENT";
 }

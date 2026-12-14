@@ -71,7 +71,7 @@ async function cleanProductionSeed() {
       state: "Karnataka",
       country: "India",
       pincode: "560100",
-      phone: "+91 87698 28787",
+      phone: "+91 91876 98287",
       timezone: "Asia/Kolkata",
       currency: "INR",
       totalRooms: 19,
@@ -87,7 +87,7 @@ async function cleanProductionSeed() {
     {
       hotelName: "YES Hotels Bengaluru",
       address: "2nd Floor, Building No. 51 / A51, Khata No. 749, Hosur Main Road, Hosa Road Junction, Parappana Agrahara, Begur, Electronic City, Bengaluru, Karnataka 560100",
-      phone: "+91 87698 28787",
+      phone: "+91 91876 98287",
       checkInTime: "12:00",
       checkOutTime: "11:00",
       currency: "INR",

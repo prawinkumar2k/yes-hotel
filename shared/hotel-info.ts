@@ -13,9 +13,9 @@ export const HOTEL = {
   gstin: "29AFAFS2437J1ZS",
   instagram: "yeshotel_blr",
   instagramUrl: "https://www.instagram.com/yeshotel_blr/",
-  phones: ["+91 87698 28787"],
-  phoneHref: "tel:+918769828787",
-  whatsappHref: "https://wa.me/918769828787",
+  phones: ["+91 91876 98287"],
+  phoneHref: "tel:+919187698287",
+  whatsappHref: "https://wa.me/919187698287",
   address: {
     line1: "2nd Floor, Building No. 51 / A51, Khata No. 749",
     line2: "Hosur Main Road, Hosa Road Junction, Parappana Agrahara",
