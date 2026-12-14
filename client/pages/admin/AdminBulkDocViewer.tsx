@@ -233,7 +233,7 @@ function BookingDocCard({
 
       {/* DOCUMENT 1: GUEST REGISTRATION CARD (GRC) — IDENTICAL TO ADMIN GRC PRINT */}
       {(docType === "BOTH" || docType === "GRC") && (
-        <div data-fit-a4="0.84" className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:max-w-none print:[zoom:0.84] print:m-0 print:break-after-page print:break-inside-avoid">
+        <div data-fit-a4="0.84" className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:max-w-none print:[zoom:0.84] print:m-0 print:break-after-page">
           <div className="print:hidden flex justify-between items-center mb-2 pb-1 border-b border-gray-300 text-xs">
             <span className="font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
               <FileCheck2 size={15} className="text-[#c9a227]" />
@@ -613,7 +613,7 @@ function BookingDocCard({
 
       {/* DOCUMENT 2: GST TAX INVOICE — IDENTICAL TO ADMIN FOLIO PRINT */}
       {(docType === "BOTH" || docType === "GST") && (
-        <div data-fit-a4="1" className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:m-0 print:break-after-page print:break-inside-avoid">
+        <div data-fit-a4="1" className="bg-white p-4 print:p-0 mx-auto max-w-[850px] print:m-0 print:break-after-page">
           <div className="print:hidden flex justify-between items-center mb-2 pb-1 border-b border-gray-300 text-xs">
             <span className="font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
               <Receipt size={15} className="text-[#c9a227]" />
