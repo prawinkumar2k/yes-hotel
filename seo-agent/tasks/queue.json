@@ -35,8 +35,9 @@
       "dependencies": [
         "The owner's uncommitted edits to server/src/services/seo-meta-injector.service.ts must be committed or reviewed first"
       ],
-      "status": "blocked",
-      "completedAt": null
+      "status": "COMPLETE LOCALLY",
+      "completedAt": null,
+      "note": "2026-12-14: About, Rooms, Gallery, FAQ, Contact and the three policy pages now ship an H1 and a short crawlable summary (the FAQ page also ships the published FAQs and FAQPage markup). Facts only, from shared/hotel-info.ts and the database. Live after the next deploy; re-run audit.mjs to confirm."
     },
     {
       "id": "SEO-003",
@@ -85,8 +86,9 @@
         "SEO-001 deployed (otherwise the longer duplicate still wins)",
         "owner-reviewed wording"
       ],
-      "status": "pending",
-      "completedAt": null
+      "status": "COMPLETE LOCALLY",
+      "completedAt": null,
+      "note": "2026-12-14: home title 56 chars, home and fallback descriptions under 158, /hotels-near title 60, area-page descriptions from the database are trimmed to 158 at a sentence/word boundary. Live after the next deploy."
     },
     {
       "id": "SEO-006",
@@ -97,8 +99,9 @@
       "risk": "Very low",
       "effort": "XS",
       "dependencies": [],
-      "status": "pending",
-      "completedAt": null
+      "status": "done",
+      "completedAt": null,
+      "note": "2026-12-14: left as is on purpose. /search is noindex, and search engines can only see a noindex tag if the page is crawlable, so robots.txt must not block it. The Allow line is redundant but harmless."
     },
     {
       "id": "SEO-007",
@@ -198,8 +201,9 @@
       "dependencies": [
         "SEO-004 decision so the injector can be edited and committed"
       ],
-      "status": "blocked",
-      "completedAt": null
+      "status": "COMPLETE LOCALLY",
+      "completedAt": null,
+      "note": "2026-12-14: the 8 core pages each have their own title (<=60) and description (<=158), written from verified facts only (no ratings, awards or services the hotel lacks). Tests: server/src/services/seo-core-pages.spec.ts and seo-description.integration.spec.ts. Live after the next deploy."
     },
     {
       "id": "SEO-014",

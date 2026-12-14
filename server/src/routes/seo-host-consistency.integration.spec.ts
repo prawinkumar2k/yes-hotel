@@ -71,9 +71,9 @@ describe("canonical and og:url", () => {
       expect(withoutJsonLd).not.toContain("www.yeshotels.in");
     });
   }
-  it("the trailing-slash address is announced as a duplicate by the injector, which is why the server redirects it (canonical-url middleware)", async () => {
+  it("a trailing-slash address names the slash-less page as canonical (the server also redirects it: canonical-url middleware)", async () => {
     const html = await injectSeoTagsIntoHtml(indexHtml, "/rooms/");
-    expect(one(html, /<link rel="canonical" href="([^"]*)"/g)).toBe(`${ORIGIN}/rooms/`);
+    expect(one(html, /<link rel="canonical" href="([^"]*)"/g)).toBe(`${ORIGIN}/rooms`);
   });
 });
 

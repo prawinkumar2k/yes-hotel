@@ -9,12 +9,16 @@ import path from "node:path";
 import mongoose from "mongoose";
 import { RoomCategory } from "../models/RoomCategory";
 import { SeoLandingPage, SeoPageType, SeoVerificationStatus } from "../models/SeoLandingPage";
+import { HotelSettings } from "../models/HotelSettings";
+import { HOTEL } from "../../../shared/hotel-info";
 import { injectSeoTagsIntoHtml } from "../services/seo-meta-injector.service";
 
 const tag = String(new mongoose.Types.ObjectId()).slice(-6);
 const areaSlug = `desc-area-${tag}`;
 const roomSlug = `desc-room-${tag}`;
 const areaDescription = `Looking for hotels near the test area ${tag}? YES HOTELS is minutes away at Hosa Road Junction. Book direct!`;
+// The pages quote the hotel phone from Admin -> Settings; the tests read the same value instead of assuming a number.
+let phoneRe = "";
 const indexHtml = fs.readFileSync(path.resolve(__dirname, "../../../index.html"), "utf8");
 
 const count = (html: string, re: RegExp) => (html.match(re) || []).length;
@@ -25,6 +29,8 @@ beforeAll(async () => {
   // Always the isolated test database (vitest.config.ts sets MONGODB_URI to yes_hotels_test).
   if (mongoose.connection.readyState === 0) await mongoose.connect(process.env.MONGODB_URI!);
   await mongoose.connection.asPromise();
+  const settings: any = await HotelSettings.findOne().select("phone").lean();
+  phoneRe = String(settings?.phone || HOTEL.phones[0]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   await SeoLandingPage.create({
     slug: areaSlug,
     targetLocality: `Test Area ${tag}`,
@@ -83,13 +89,30 @@ describe("one meta description per page (real index.html)", () => {
   it("the home page receives its own intended description (the injector's home text, with the hotel phone), not index.html's generic one", async () => {
     const html = await injectSeoTagsIntoHtml(indexHtml, "/");
     const d = unescape(descriptions(html)[0]);
-    expect(d).toMatch(/^Book direct at YES HOTELS, Hosa Road Junction, Bengaluru: .*Call \+91 91876 98287\.$/);
+    expect(d).toMatch(new RegExp(`^Book direct at YES HOTELS, Hosa Road Junction, Bengaluru: .*Call ${phoneRe}\\.$`));
+    expect(d.length).toBeLessThanOrEqual(158);
     expect(d).not.toMatch(/^YES HOTELS — a contemporary boutique hotel/);
   });
 
-  it("pages without their own text (about, faq, contact...) keep index.html's generic description, exactly once", async () => {
-    const html = await injectSeoTagsIntoHtml(indexHtml, "/about");
-    expect(unescape(descriptions(html)[0])).toMatch(/^YES HOTELS — a contemporary boutique hotel at Hosa Road Junction.*Call \+91 91876 98287\.$/);
+  it("about, rooms, gallery, faq, contact and the policy pages each get their own title and description (SEO-013)", async () => {
+    const seen = new Set<string>();
+    for (const p of ["/about", "/rooms", "/gallery", "/faq", "/contact", "/terms-and-conditions", "/privacy-policy", "/cancellation-and-refund"]) {
+      const html = await injectSeoTagsIntoHtml(indexHtml, p);
+      expect(descriptions(html), p).toHaveLength(1);
+      const d = unescape(descriptions(html)[0]);
+      const t = unescape((html.match(/<title>(.*?)<\/title>/) || [])[1] ?? "");
+      expect(d.length, `${p} description`).toBeLessThanOrEqual(158);
+      expect(t.length, `${p} title`).toBeLessThanOrEqual(60);
+      expect(html, p).toMatch(/<h1>[^<]+<\/h1>/); // an H1 in the served HTML, for crawlers that do not run scripts
+      expect(seen.has(d), `${p} duplicate description`).toBe(false);
+      seen.add(d);
+    }
+  });
+
+  it("a page without its own text keeps index.html's generic description, exactly once", async () => {
+    const html = await injectSeoTagsIntoHtml(indexHtml, "/search");
+    expect(descriptions(html)).toHaveLength(1);
+    expect(unescape(descriptions(html)[0])).toMatch(new RegExp(`^YES HOTELS — a contemporary boutique hotel at Hosa Road Junction.*Call ${phoneRe}\\.$`));
   });
 
   it("an area page gets its own description, not the home one", async () => {

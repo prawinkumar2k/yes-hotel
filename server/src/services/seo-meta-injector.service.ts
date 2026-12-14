@@ -2,6 +2,8 @@ import { SeoLandingPage } from "../models/SeoLandingPage";
 import { HOTEL, hotelAddressOneLine } from "../../../shared/hotel-info";
 import { HotelSettings } from "../models/HotelSettings";
 import { RoomCategory } from "../models/RoomCategory";
+import { FAQ } from "../models/FAQ";
+import { corePage, fitDescription } from "./seo-core-pages";
 
 /** Phone, email, times (Admin → Settings) and the active room-rate range, cached for 5 minutes. */
 let factsCache: { at: number; facts: { phone: string; email: string; checkIn: string; checkOut: string; priceRange?: string } } | null = null;
@@ -77,7 +79,7 @@ export async function injectSeoTagsIntoHtml(
   const facts = await liveHotelFacts();
   let title = "YES HOTELS, Bengaluru — Boutique Hotel at Hosa Road Junction";
   let description =
-    `YES HOTELS — a contemporary boutique hotel at Hosa Road Junction, Hosur Road, Electronic City, Bengaluru. Clean AC rooms near Hosa Road Metro, free Wi-Fi and parking, 24-hour front desk. Call ${facts.phone}.`;
+    `YES HOTELS — a contemporary boutique hotel at Hosa Road Junction, Electronic City, Bengaluru. AC rooms, free Wi-Fi and parking. Call ${facts.phone}.`;
   let canonicalUrl = `${baseUrl}${pathname === "/" ? "" : pathname}`;
   let ogImage = `${baseUrl}/brand/icon-512.png`;
   let structuredDataGraphs: any[] = [];
@@ -156,7 +158,7 @@ export async function injectSeoTagsIntoHtml(
       const page = await SeoLandingPage.findOne({ slug, isPublished: true }).lean();
       if (page) {
         title = withBrand(page.metaTitle);
-        description = page.metaDescription;
+        description = fitDescription(page.metaDescription);
         canonicalUrl = `${baseUrl}/hotels-near/${page.slug}`;
 
         // Enhanced Hotel Schema with local target locality reference
@@ -247,8 +249,8 @@ export async function injectSeoTagsIntoHtml(
   }
   if (pathname === "/" || pathname === "") {
     const links = await siteLinks();
-    title = `Hotel near Hosa Road Metro & Electronic City, Bengaluru${facts.priceRange ? ` | Rooms from ${facts.priceRange.split(" - ")[0]}` : ""} | ${BRAND}`;
-    description = `Book direct at YES HOTELS, Hosa Road Junction, Bengaluru: air-conditioned rooms close to Hosa Road Metro, Electronic City, Bommasandra and Narayana Health City. Free Wi-Fi, parking and a 24-hour front desk. Call ${facts.phone}.`;
+    title = `Hotel near Hosa Road Metro, Electronic City | ${BRAND}`;
+    description = `Book direct at YES HOTELS, Hosa Road Junction, Bengaluru: AC rooms near Hosa Road Metro. Free Wi-Fi, parking, 24-hour desk. Call ${facts.phone}.`;
     prerender = staticBody({
       h1: "YES HOTELS: hotel and rooms at Hosa Road Junction, Bengaluru",
       sub: "A place to stay near Hosa Road Metro, Electronic City and South Bengaluru",
@@ -263,10 +265,43 @@ export async function injectSeoTagsIntoHtml(
     });
   }
 
+  // About, Rooms, Gallery, FAQ, Contact and policy pages: their own title, description and text (these pages are drawn by JavaScript).
+  const core = corePage(pathname, facts.phone);
+  if (core) {
+    title = core.title;
+    description = core.description;
+    canonicalUrl = `${baseUrl}${pathname.replace(/\/$/, "")}`;
+    structuredDataGraphs.push({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+        { "@type": "ListItem", position: 2, name: core.breadcrumb, item: canonicalUrl },
+      ],
+    });
+    const site = await siteLinks();
+    let faqs: { question: string; answer: string }[] | undefined;
+    if (pathname.replace(/\/$/, "") === "/faq") {
+      const rows: any[] = await FAQ.find({ isPublished: { $ne: false } }).sort({ displayOrder: 1 }).select("question answer").lean().catch(() => []);
+      faqs = rows.map((r) => ({ question: String(r.question), answer: String(r.answer) }));
+      if (faqs.length) structuredDataGraphs.push({ "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) });
+    }
+    const isRooms = pathname.replace(/\/$/, "") === "/rooms";
+    prerender = staticBody({
+      h1: core.h1,
+      sub: core.sub,
+      paragraphs: [...core.paragraphs, ...(isRooms ? site.rooms.map((r) => `${r.name}${r.basePrice ? ` from ₹${r.basePrice.toLocaleString("en-IN")} per night` : ""}. ${r.description}`) : [])],
+      bullets: core.bullets,
+      faqs,
+      links: isRooms ? site.rooms.map((r) => ({ href: `/rooms/${r.slug}`, label: `${r.name}: details and rates` })) : undefined,
+      linksTitle: "Room types",
+      contact: contactLine,
+    });
+  }
+
   if (pathname === "/hotels-near" || pathname === "/hotels-near/") {
     const links = await siteLinks();
-    title = "Hotels near Hosa Road Metro, Electronic City & South Bengaluru | YES HOTELS";
-    description = "YES HOTELS at Hosa Road Junction: distances and travel times to Hosa Road Metro, Electronic City, Bommasandra, Narayana Health City, Bommanahalli, Singasandra, Kudlu Gate, Begur and Hebbagodi.";
+    title = "Hotels near Hosa Road Metro and Electronic City | YES HOTELS";
+    description = "YES HOTELS at Hosa Road Junction: travel times to Hosa Road Metro, Electronic City, Bommasandra, Narayana Health City, Begur and nearby areas.";
     canonicalUrl = `${baseUrl}/hotels-near`;
     prerender = staticBody({ h1: "Where to stay near Hosa Road Metro and South Bengaluru", paragraphs: [description], links: links.areas, linksTitle: "Areas we serve", contact: contactLine });
   }
