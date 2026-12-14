@@ -1239,7 +1239,7 @@ export default function AdminFrontDesk() {
                       <React.Fragment key={b._id}>
                         <tr className="hover:bg-gray-100/80 transition">
                           {/* Guest & Ref */}
-                          <td className="p-3.5">
+                          <td className="p-3.5 min-w-[220px]">
                             <div className="flex items-center gap-3">
                               <div className="w-9 h-9 rounded-full bg-[#262930] flex items-center justify-center font-bold text-xs text-[#c9a227] border border-[#c9a227]/30 flex-shrink-0">
                                 {guestName.charAt(0)}
@@ -1258,10 +1258,10 @@ export default function AdminFrontDesk() {
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs font-mono text-gray-500 flex items-center gap-2 mt-0.5">
-                                  <span>#{b.bookingReference}{isGroup ? ` (+${roomCount - 1} more)` : ""}</span>
-                                  <span>·</span>
-                                  <span>{b.guestDetails?.phoneNumber || b.guestDetails?.phone || "No phone"}</span>
+                                <div className="text-xs font-mono text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                                  <span className="whitespace-nowrap">#{b.bookingReference}{isGroup ? ` (+${roomCount - 1} more)` : ""}</span>
+                                  <span className="hidden sm:inline">·</span>
+                                  <span className="whitespace-nowrap">{b.guestDetails?.phoneNumber || b.guestDetails?.phone || "No phone"}</span>
                                 </div>
                               </div>
                             </div>

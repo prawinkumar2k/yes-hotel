@@ -528,6 +528,9 @@
   .admin-panel main table:not(.fixed *) { table-layout: auto !important; min-width: min(100%, 640px); }
   .admin-panel main table:not(.fixed *) th { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
   .admin-panel main table:not(.fixed *) td { word-break: normal; overflow-wrap: break-word; }
+  /* Inside a table, text must not be allowed to break at any letter: that shrinks a column to one character
+     (names and booking numbers stacked letter by letter). Words wrap at spaces; a very long word scrolls sideways. */
+  .admin-panel main table:not(.fixed *) :where(td, th, span, a, p, label, button, li, div) { word-break: normal; overflow-wrap: normal; }
   .admin-panel main :where(div, section):has(> table):not(.fixed *) { overflow-x: auto; max-width: 100%; }
 }
 
